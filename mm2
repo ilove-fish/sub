@@ -1,0 +1,52 @@
+-- kay was here lol
+local lp = game:GetService("Players").LocalPlayer
+local RS = game:GetService("ReplicatedStorage")
+local out = {}
+
+local function dump(root)
+    for _, d in ipairs(root:GetDescendants()) do
+        if d:IsA("RemoteEvent") or d:IsA("RemoteFunction") or d:IsA("BaseScript") or d:IsA("ModuleScript") then
+            table.insert(out, d.ClassName .. " | " .. d:GetFullName())
+        end
+    end
+end
+
+for _, name in ipairs({"Gun", "Knife"}) do
+    local t = (lp.Character and lp.Character:FindFirstChild(name)) or lp.Backpack:FindFirstChild(name)
+    if t then
+        table.insert(out, "== " .. name .. " ==")
+        dump(t)
+    end
+end
+
+table.insert(out, "== ReplicatedStorage ==")
+for _, d in ipairs(RS:GetDescendants()) do
+    local n = d.Name:lower()
+    if (d:IsA("RemoteEvent") or d:IsA("RemoteFunction"))
+        and (n:find("gun") or n:find("shoot") or n:find("beam") or n:find("knife") or n:find("throw") or n:find("fire")) then
+        table.insert(out, d.ClassName .. " | " .. d:GetFullName())
+    end
+end
+
+local text = table.concat(out, "\n")
+pcall(function() setclipboard(text) end)
+print(text)
+
+local g = Instance.new("ScreenGui")
+g.ResetOnSpawn = false
+pcall(function() g.Parent = (gethui and gethui()) or game:GetService("CoreGui") end)
+if not g.Parent then g.Parent = lp:WaitForChild("PlayerGui") end
+local box = Instance.new("TextBox")
+box.Size = UDim2.new(0.9, 0, 0.5, 0)
+box.Position = UDim2.new(0.05, 0, 0.25, 0)
+box.BackgroundColor3 = Color3.fromRGB(20, 20, 25)
+box.TextColor3 = Color3.new(1, 1, 1)
+box.TextSize = 13
+box.TextXAlignment = Enum.TextXAlignment.Left
+box.TextYAlignment = Enum.TextYAlignment.Top
+box.MultiLine = true
+box.ClearTextOnFocus = false
+box.TextEditable = false
+box.Text = text
+box.Parent = g
+task.delay(60, function() g:Destroy() end)
